@@ -1,0 +1,208 @@
+-- Anti Kick
+local mt = getrawmetatable(game)
+setreadonly(mt,false)
+local old = mt.__namecall
+
+mt.__namecall = newcclosure(function(self,...)
+   local method = getnamecallmethod()
+   if tostring(method) == "Kick" then
+      return nil
+   end
+   return old(self,...)
+end)
+
+-- Bola flutuante
+local gui = Instance.new("ScreenGui", game.CoreGui)
+local open = Instance.new("TextButton", gui)
+
+open.Size = UDim2.new(0,60,0,60)
+open.Position = UDim2.new(0,20,0.5,0)
+open.BackgroundColor3 = Color3.fromRGB(0,170,255)
+open.Text = "ADMIN"
+open.TextScaled = true
+
+-- Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+Name = "João Admin Hub V5",
+LoadingTitle = "Carregando...",
+LoadingSubtitle = "Mobile Edition",
+ConfigurationSaving = {Enabled = false}
+})
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local Tab = Window:CreateTab("Admin",4483362458)
+
+-- Speed
+Tab:CreateSlider({
+Name = "Speed",
+Range = {16,1000},
+Increment = 1,
+CurrentValue = 16,
+Callback = function(v)
+LocalPlayer.Character.Humanoid.WalkSpeed = v
+end,
+})
+
+-- Jump
+Tab:CreateSlider({
+Name = "Jump",
+Range = {50,1000},
+Increment = 1,
+CurrentValue = 50,
+Callback = function(v)
+LocalPlayer.Character.Humanoid.JumpPower = v
+end,
+})
+
+-- Infinite Jump
+local infjump = false
+
+Tab:CreateToggle({
+Name = "Infinite Jump",
+CurrentValue = false,
+Callback = function(v)
+infjump = v
+end,
+})
+
+UIS.JumpRequest:Connect(function()
+if infjump then
+LocalPlayer.Character.Humanoid:ChangeState("Jumping")
+end
+end)
+
+-- Fly
+Tab:CreateButton({
+Name = "Fly",
+Callback = function()
+loadstring(game:HttpGet("https://pastebin.com/raw/3a6kQ8aD"))()
+end,
+})
+
+-- God Mode
+Tab:CreateButton({
+Name = "God Mode",
+Callback = function()
+LocalPlayer.Character.Humanoid.MaxHealth = math.huge
+LocalPlayer.Character.Humanoid.Health = math.huge
+end,
+})
+
+-- Invisible
+Tab:CreateButton({
+Name = "Invisible",
+Callback = function()
+for _,v in pairs(LocalPlayer.Character:GetDescendants()) do
+if v:IsA("BasePart") then
+v.Transparency = 1
+end
+end
+end,
+})
+
+-- Noclip
+local noclip = false
+
+Tab:CreateToggle({
+Name = "Noclip",
+CurrentValue = false,
+Callback = function(v)
+noclip = v
+end,
+})
+
+RunService.Stepped:Connect(function()
+if noclip then
+for _,v in pairs(LocalPlayer.Character:GetDescendants()) do
+if v:IsA("BasePart") then
+v.CanCollide = false
+end
+end
+end
+end)
+
+-- ESP Auto
+Tab:CreateButton({
+Name = "ESP Players",
+Callback = function()
+for _,p in pairs(Players:GetPlayers()) do
+if p ~= LocalPlayer and p.Character then
+if not p.Character:FindFirstChild("Highlight") then
+local h = Instance.new("Highlight")
+h.Parent = p.Character
+end
+end
+end
+end,
+})
+
+-- Player List
+local PlayerList = {}
+local SelectedPlayer = nil
+
+for _,p in pairs(Players:GetPlayers()) do
+table.insert(PlayerList,p.Name)
+end
+
+Tab:CreateDropdown({
+Name = "Select Player",
+Options = PlayerList,
+CurrentOption = "",
+Callback = function(v)
+SelectedPlayer = v
+end,
+})
+
+-- Teleport
+Tab:CreateButton({
+Name = "Teleport Player",
+Callback = function()
+if SelectedPlayer then
+local t = Players:FindFirstChild(SelectedPlayer)
+if t and t.Character then
+LocalPlayer.Character.HumanoidRootPart.CFrame =
+t.Character.HumanoidRootPart.CFrame
+end
+end
+end,
+})
+
+-- Ban
+Tab:CreateButton({
+Name = "Ban Player",
+Callback = function()
+if SelectedPlayer then
+local t = Players:FindFirstChild(SelectedPlayer)
+if t then
+t:Kick("Banned by João Admin Hub")
+end
+end
+end,
+})
+
+-- Kill
+Tab:CreateButton({
+Name = "Kill Player",
+Callback = function()
+if SelectedPlayer then
+local t = Players:FindFirstChild(SelectedPlayer)
+if t and t.Character then
+t.Character.Humanoid.Health = 0
+end
+end
+end,
+})
+
+-- Abrir fechar
+local aberto = true
+
+open.MouseButton1Click:Connect(function()
+aberto = not aberto
+game.CoreGui.Rayfield.Enabled = aberto
+end)
